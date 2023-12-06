@@ -10,6 +10,11 @@ https://juejin.cn/post/7111515970669117447
     - mark termination（标记终止）：STW，关闭 GC工作线程 以及 协助线程，清理处理器上的线程缓存
     - the sweep phase（清理阶段）：关闭写屏障，**恢复程序执行**，并发清理内存单元
 
+## Golang STW机制的演变（字节跳动）
+Golang v1.3之前采用传统采取标记-清除法，需要STW，暂停整个程序的运行。
+在v1.5版本中，引入了三色标记法和插入写屏障机制，其中插入写屏障机制只在堆内存中生效。但在标记过程中，最后需要对栈进行STW。
+Go 在 1.8 的时候为了简化 GC 的流程，同时减少标记终止阶段的重扫成本，将 Dijkstra 插入屏障和 Yuasa 删除屏障进行混合，形成混合写屏障。该屏障提出时的基本思想是：对正在被覆盖的对象进行着色，且如果当前栈未扫描完成，则同样对指针进行着色。
+
 ## Golang中GC触发方式
 - 手动调用runtime.gc
 - 自动触发:触发条件由 runtime.forcegcperiod 变量控制，默认为2 分钟。当超过两分钟没有产生任何 GC 时，强制触发 GC。
@@ -21,6 +26,74 @@ https://juejin.cn/post/7111515970669117447
 ## Golang http库设计原理，为什么不池化？（字节跳动）
 - 原理：
 - 为什么不池化？ 在 C++/Java 实现线程池时，通常可能为了解决创建取消线程开销过大的问题，同时也为不同优先级的请求提供不同的调度模式。 但是 Golang 已经实现了 M:N 的用户态线程 Goroutine,开销很小。 对一些特殊的、知道量级的项目，采用goroutine池可能有一定意义，但是大部分情况下不需要，或许也需要严格的 bench。 用池是可以提升运行效率，降低内存使用的。所以内存吃紧的可以用池优化。不过一般的应用达不到这个量级。
+
+## interface 的底层实现（字节跳动）
+Go 语言根据接口类型是否包含一组方法将接口类型分成了两类：
+- 使用 runtime.iface 结构体表示包含方法的接口
+- 使用 runtime.eface 结构体表示不包含任何方法的 interface{} 类型；
+
+**空接口定义**
+
+runtime.eface 结构体在 Go 语言中的定义是这样的：
+```golang
+type eface struct { // 16 字节
+	_type *_type
+	data  unsafe.Pointer
+}
+//runtime/type.go
+type _type struct {
+    size       uintptr
+    ptrdata    uintptr // size of memory prefix holding all pointers
+    hash       uint32
+    tflag      tflag
+    align      uint8
+    fieldalign uint8
+    kind       uint8
+    alg        *typeAlg
+    // gcdata stores the GC type data for the garbage collector.
+    // If the KindGCProg bit is set in kind, gcdata is a GC program.
+    // Otherwise it is a ptrmask bitmap. See mbitmap.go for details.
+    gcdata    *byte
+    str       nameOff
+    ptrToThis typeOff
+}
+```
+Go 由于 interface{} 类型不包含任何方法，所以它的结构也相对来说比较简单，只包含指向底层数据和类型的两个指针。从上述结构我们也能推断出 — Go 语言的任意类型都可以转换成 interface{}。我们都知道，runtime._type 是 Go 语言类型的运行时表示。下面是运行时包中的结构体，其中包含了很多类型的元信息，例如：类型的大小、哈希、对其以及种类等。
+- size 字段存储了类型占用的内存空间，为内存空间的分配提供信息；
+- hash 字段能够帮助我们快速确定类型是否相等；
+- equal 字段用于判断当前类型的多个对象是否相等，该字段是为了减少 Go 语言二进制包大小从 typeAlg 结构体中迁移过来的[4](https://draveness.me/golang/docs/part2-foundation/ch04-basic/golang-interface/#fn:4)； 我们只需要对 runtime._type 结构体中的字段有一个大体的概念，不需要详细理解所有字段的作用和意义。 runtime._type 是 Go 语言类型的运行时表示。下面是运行时包中的结构体，其中包含了很多类型的元信息，例如：类型的大小、哈希、对齐以及种类等。
+
+**非空接口定义**
+
+另一个用于表示接口的结构体是 runtime.iface，这个结构体中有指向原始数据的指针 data，不过更重要的是 runtime.itab 类型的 tab 字段。
+```golang
+type iface struct { // 16 字节
+	tab  *itab
+	data unsafe.Pointer
+}
+type itab struct {
+    inter  *interfacetype
+    _type  *_type
+    link   *itab
+    hash   uint32 // copy of _type.hash. Used for type switches.
+    bad    bool   // type does not implement interface
+    inhash bool   // has this itab been added to hash?
+    unused [2]byte
+    fun    [1]uintptr // variable sized
+}
+```
+Go iface 结构体中有指向原始数据的指针 data，不过更重要的是 runtime.itab 类型的 tab 字段。
+
+runtime.itab 结构体是接口类型的核心组成部分，每一个 runtime.itab 都占 32 字节，我们可以将其看成接口类型和具体类型的组合，它们分别用 inter 和 _type 两个字段表示：
+除了 inter 和 _type 两个用于表示类型的字段之外，上述结构体中的另外两个字段也有自己的作用：
+- hash 是对 _type.hash 的拷贝，当我们想将 interface 类型转换成具体类型时，可以使用该字段快速判断目标类型和具体类型 runtime._type 是否一致；
+- fun 是一个动态大小的数组，它是一个用于动态派发的虚函数表，存储了一组函数指针。虽然该变量被声明成大小固定的数组，但是在使用时会通过原始指针获取其中的数据，所以 fun 数组中保存的元素数量是不确定的；
+
+## Golang中不能recover的场景（触发了runtime.throw)
+- 并发读写map
+- 堆栈内存耗尽OOM，线程限制耗尽
+- 启动nil的goroutine
+- goroutine死锁
 
 ## 类型断言的实现，如何判断断言成功？
 

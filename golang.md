@@ -1,3 +1,13 @@
+## Go程序的启动过程
+- 从runtime/asm_amd64.s进入，其中调用了一些golang函数，可以大致描述go程序的启动过程
+- runtime.check:进行各种检查，包括类型的长度Sizeof、结构体字段的偏移量、CAS操作、指针操作、原子操作、汇编指令、栈大小检查等
+- runtime.args:处理命令行参数
+- runtime.osinit:绑定cpu个数
+- runtime.schedinit:初始化堆栈空间，**调度器processor**数量设置，GC参数设置（不启动GC）
+- runtime.newproc:创建**g**用来执行runtime.main
+- runtime.mstart:**启动m**调度g
+- runtime.main:执行init，启动GC，执行用户main函数
+
 ## 进程、线程和协程之间的区别
 - 进程是操作系统分配资源的最小单位，进程之间数据相互隔离；线程运行在进程之中，共享进程的内存空间，是cpu调度的最小单位；
 - 占用资源方面:线程大小初始一般为为1M，协程为2KB; 切换开销：线程由内核调度切换开销大，协程由用户完成调度切换开销小；数据同步：线程之间资源竞争需要锁定资源保证数据一致性，协程则不需要加锁只需要用状态变量即可。

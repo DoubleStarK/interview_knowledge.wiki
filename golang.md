@@ -158,7 +158,7 @@ Go语言没有类似于Java、.NET中的异常处理机制，虽然可以使用d
 - 直接进行方法调用要比非空接口类型进行类型断言要高效很多
 
 ## Go string底层实现（字节跳动）
-golang中字符串底层是stringStruct，包含一个指向底层字节数组的指针和表示长度的证书
+golang中字符串底层是stringStruct，包含一个指向底层字节数组的指针和表示长度的整数
 ```golang
 type stringStruct struct {
     str unsafe.Pointer

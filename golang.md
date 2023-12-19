@@ -165,6 +165,40 @@ type stringStruct struct {
     len int
 ```
 
+## map底层实现
+
+map底层由hmap组成，其中最核心的字段是B和buckets（bmap），buckets数量等于2^B，一个bucket中存储8个k-v对。如果bucket满了，则存储到overflow bucket中。
+
+```golang
+type hmap struct {
+	count     int
+	flags     uint8
+	B         uint8
+	noverflow uint16
+	hash0     uint32
+
+	buckets    unsafe.Pointer
+	oldbuckets unsafe.Pointer
+	nevacuate  uintptr
+
+	extra *mapextra
+}
+
+type mapextra struct {
+	overflow    *[]*bmap
+	oldoverflow *[]*bmap
+	nextOverflow *bmap
+}
+
+```
+
+![image](https://github.com/1130646208/interview_knowledge/assets/20124029/ffd86694-5d96-44eb-95cb-e8b5b81cf067)
+
+- 寻址方式：计算key的hash值，先利用hash的低B位寻找bucket位置，再利用高8位定位元素在bucket中的位置。
+- 扩容时机：
+    1. bucket都快满了：loadFactor=(count/2^B) > 6.5 即 平均每个bucket中有6.5个元素就扩容
+    2. overflow 的 bucket 数量过多（可能是删了很多元素）：当 B 小于 15，overflow 的 bucket 数量超过 2^B（普通bucket）扩容；当 B >= 15，如果 overflow 的 bucket 数量超过 2^15，则扩容。
+
 ## map扩容原理
 
 ## context的实现

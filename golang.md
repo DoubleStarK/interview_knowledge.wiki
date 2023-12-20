@@ -198,8 +198,10 @@ type mapextra struct {
 - 扩容时机：
     1. bucket都快满了：loadFactor=(count/2^B) > 6.5 即 平均每个bucket中有6.5个元素就扩容
     2. overflow 的 bucket 数量过多（可能是删了很多元素）：当 B 小于 15，overflow 的 bucket 数量超过 2^B（普通bucket）扩容；当 B >= 15，如果 overflow 的 bucket 数量超过 2^15，则扩容。
-
-## map扩容原理
+- map扩容原理：
+    1. 对应扩容时机1，会触发双倍扩容：buckets指向新开辟的桶，oldbuckets指向原来的旧桶，旧桶的键值对会**渐进式**分流到两个新桶中。全部驱逐完了会删除旧桶。
+    2. 对应扩容时机2，会触发等量扩容：创建和旧桶数目一样多的新桶，然后把原来的键值对迁移到新桶中。
+- map暂时没有时间缩容，只能重新创建一个新的map并将元素搬进来
 
 ## context的实现
 

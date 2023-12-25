@@ -204,4 +204,9 @@ type mapextra struct {
 - map暂时没有时间缩容，只能重新创建一个新的map并将元素搬进来
 
 ## context的实现
-
+- 用途：context主要实现goroutine之间的上下文传递和信号传递，以控制子goroutine运行
+- 构成：本质是一个接口，四个方法`Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any`
+- UML:
+![image](https://github.com/1130646208/interview_knowledge/assets/20124029/4cf4ef80-5c88-4120-979a-ed94ac340c5c)
+- cancelCtx:关闭 c.done;取消 c 的所有孩子 Context;如果 removeFromParent 为 true，会将 c 从其父 Context 的 children 属性中移除
+- timerCtx(带有定时器的cancelCtx)

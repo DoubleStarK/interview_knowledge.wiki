@@ -210,3 +210,8 @@ type mapextra struct {
 ![image](https://github.com/1130646208/interview_knowledge/assets/20124029/4cf4ef80-5c88-4120-979a-ed94ac340c5c)
 - cancelCtx:关闭 c.done;取消 c 的所有孩子 Context;如果 removeFromParent 为 true，会将 c 从其父 Context 的 children 属性中移除
 - timerCtx(带有定时器的cancelCtx)
+
+## channel相关问题
+- **对已经关闭的channel读写会怎样？** 读完chan中剩余的值之后，会读到0值；写会panic
+- **for select时，如果通道已经关闭会怎么样？如果select中只有一个case呢？** 会一直读到已经关闭的chan，如果只有一个case则会deadlock
+- **读写未初始化的channel会怎么样？** 均会阻塞

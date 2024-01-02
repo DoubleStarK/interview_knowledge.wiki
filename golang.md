@@ -23,6 +23,8 @@ https://juejin.cn/post/7111515970669117447
     - the mark phase（标记阶段）：开启写入屏障、协助线程，将根对象入队；**恢复程序执行**，标记进程 和 协助线程 会开始**并发标记**内存中的对象（三色标记）。对于任何指针写入和新的指针值，都会被写屏障覆盖，而所有新创建的对象都会被直接标记成黑色
     - mark termination（标记终止）：STW，关闭 GC工作线程 以及 协助线程，清理处理器上的线程缓存
     - the sweep phase（清理阶段）：关闭写屏障，**恢复程序执行**，并发清理内存单元
+<img width="901" alt="image" src="https://github.com/1130646208/interview_knowledge/assets/20124029/5a10ea75-9e97-4ccf-af81-a50a38d278da">
+
 
 ## Golang STW机制的演变（字节跳动）
 Golang v1.3之前采用传统采取标记-清除法，需要STW，暂停整个程序的运行。

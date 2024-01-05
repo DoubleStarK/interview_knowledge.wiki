@@ -214,6 +214,12 @@ type mapextra struct {
     2. 对应扩容时机2，会触发等量扩容：创建和旧桶数目一样多的新桶，然后把原来的键值对迁移到新桶中。
 - map暂时没有时间缩容，只能重新创建一个新的map并将元素搬进来
 
+## sync.Map原理简述
+- 通过 read 和 dirty 两个字段实现数据的读写分离，读的数据存在只读字段 read 上，将最新写入的数据则存在 dirty 字段上
+- 读取时会先查询 read，不存在再查询 dirty，写入时则只写入 dirty
+- 读取 read 并不需要加锁，而读或写 dirty 则需要加锁
+- 另外有 misses 字段来统计 read 被穿透的次数（被穿透指需要读 dirty 的情况），超过一定次数则将 dirty 数据更新到 read 中（触发条件：misses=len(dirty)）
+
 ## context的实现
 - 用途：context主要实现goroutine之间的上下文传递和信号传递，以控制子goroutine运行
 - 构成：本质是一个接口，四个方法`Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any`

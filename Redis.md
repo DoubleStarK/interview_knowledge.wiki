@@ -1,0 +1,28 @@
+## Redis基本数据类型
+- Hash：缓存，分布式锁
+- List：文章列表
+- Set：点赞数统计、人脉统计
+- Sorted Set：排行榜、热度榜
+> 基本数据结构与底层结构对应
+![image](https://github.com/1130646208/interview_knowledge/assets/20124029/dd75bafa-dad8-4cd4-9099-013b0d9f50d2)
+
+> SkipList
+![image](https://github.com/1130646208/interview_knowledge/assets/20124029/8faa2cd6-aad1-46e4-97c5-466ef1e3216b)
+
+
+## Redis持久化
+1）AOF 日志（Append Only File，文件追加方式）：记录所有的操作命令，并以文本的形式追加到文件中（写后日志）。
+2）RDB 快照（Redis DataBase）：将某一个时刻的内存数据，以二进制的方式写入磁盘。
+3）混合持久化方式：Redis 4.0 新增了混合持久化的方式，集成了 RDB 和 AOF 的优点。
+
+## RDB快照会阻塞线程吗？
+* save 命令在主线程中执行，会导致阻塞。
+* 而 bgsave 命令则会创建一个子进程，用于写入 RDB 文件的操作，避免了对主线程的阻塞，这也是 Redis RDB 的默认配置。
+> redis4.0之前是单线程，4.0之后增加了多线程，主要是体现在大数据的异步删除功能上，例如 unlink key、flushdb async、flushall async 等。
+
+
+## Redis如何实现高可用
+Redis 实现高可用主要有三种方式：主从复制、哨兵模式，以及 Redis 集群。
+- 主从复制：将从前的一台 Redis 服务器，同步数据到多台从 Redis 服务器上，即一主多从的模式，这个跟 MySQL 主从复制的原理一样。
+- 哨兵模式：哨兵节点监控主从节点，如果主节点故障则重新选举主节点。
+- Redis集群：主从模式下我们可以通过增加 salve 节点来扩展读并发能力，但是没办法扩展写能力和存储能力。而集群模式则中所有节点都是主节点，使用一致性哈希算法进行节点选择。（16384个slot）

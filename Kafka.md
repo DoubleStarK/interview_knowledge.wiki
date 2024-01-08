@@ -25,8 +25,8 @@
 - 文件结构保证顺序IO
 - Page cache内存映射文件,直接操作内存
 - 文件分段和.index索引文件
-- 零拷贝技术
-> 无零拷贝和有零拷贝技术对比
+- 零拷贝技术，linux中的sendfile
+> 无零拷贝和有零拷贝技术对比（不用经过application buffer）
 ![image](https://github.com/1130646208/interview_knowledge/assets/20124029/88546c8a-8317-496c-b93c-87dd628e65a4)
 ![image](https://github.com/1130646208/interview_knowledge/assets/20124029/1b792f23-a2a1-4071-8f84-3ce2bb59faf3)
 

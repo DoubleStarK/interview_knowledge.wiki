@@ -15,3 +15,11 @@ Serializable | × | × | ×
 * 读已提交（Read Committed）只能查询到已提交的数据。这是 Oracle 数据库默认的事务隔离级别。存在不可重读读、幻读的问题。
 * 可重复读（Repeatable Read）就是在一个事务里相同条件下，无论何时查到的数据都和第一次查到的数据一致。这是 MySQL 数据库 InnoDB 引擎默认的事务隔离级别。在范围查询时存在幻读的问题。
 * 串行化（Serializable）是最高的事务隔离级别，它严格服从 ACID 特性的隔离级别。所有的事务依次逐个执行，事务之间互不干扰，该级别可以防止脏读、不可重复读以及幻读。但每个事务读数据时都需要获取表级的共享锁，导致读和写都会阻塞，性能极低。
+
+## MVCC多版本并发控制
+> MVCC只在 READ COMMITTED 和 REPEATABLE READ 两个隔离级别下工作。
+![image](https://github.com/1130646208/interview_knowledge/assets/20124029/f94baa6d-a171-41a9-bcff-16d3b8977ae0)
+* MVCC对于每条记录都会有一个隐藏字段trx_id，对于这条记录的每次操作，这条记录都会链接到一个更新的记录trx_id+1.
+* MVCC通过控制ReadView生成策略从而控制Read Committed和Repeatable Read。
+![image](https://github.com/1130646208/interview_knowledge/assets/20124029/69d1b930-8b9f-48fa-bfdf-b8b15b9c6688)
+

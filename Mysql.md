@@ -12,12 +12,7 @@ Repeatable Read | × | × | √
 Serializable | × | × | ×
 
 ## Mysql RR 没有解决幻读的实例
-
-
-作者：码森林
-链接：https://juejin.cn/post/7136112451959848991
-来源：稀土掘金
-著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。
+<img width="733" alt="image" src="https://github.com/1130646208/interview_knowledge/assets/20124029/30eb55ad-a3d7-4410-a27d-4cd58f1efcbf">
 
 * 读未提交（Read Uncommitted）允许脏读，就是在该隔离级别下，可能读到其他会话未提交事务修改的数据，存在脏读、不可重读读、幻读的问题。
 * 读已提交（Read Committed）只能查询到已提交的数据。这是 Oracle 数据库默认的事务隔离级别。存在不可重读读、幻读的问题。

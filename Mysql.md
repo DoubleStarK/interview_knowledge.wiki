@@ -28,3 +28,8 @@ Serializable | × | × | ×
 * read-committed、repeatable-read 这两个隔离级别的一个很大不同就是：生成ReadView的时机不同
 * ReadView生成区别：**read-committed** —— 每次查询数据前都生成一个 ReadView，trx_ids 将更新为[ 4 ]，版本链通过 trx_id 对比查找到的结果就是源宝3；**repeatable-read** —— 在第一次查询数据时生成一个 ReadView，之后的读都复用之前的。不会有重建的 ReadView , trx_ids 还是 [ 3 ]，MySQL 认为事务3未完成，所以 select 的结果是源宝2。第2次 select 结果和第1次一样，所以叫可重复读。
 
+## Mysql锁最全的一集
+https://juejin.cn/post/6931752749545553933
+- 共享锁S（select...where xx=yy lock in share mode）：当事务A对数据加上读锁后，其他事务只能对该数据加读锁，不能做任何修改操作，也就是不能添加写锁。
+- 排它锁X(select...where xx=yy for update): 其他事务既不能对该数据添加读锁，也不能对该数据添加写锁，写锁与其他锁都是互斥的。
+

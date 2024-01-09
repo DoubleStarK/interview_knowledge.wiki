@@ -12,7 +12,7 @@ Repeatable Read | × | × | √
 Serializable | × | × | ×
 
 ## Mysql RR 没有解决幻读的实例
-> 左边的tx如果有更新操作，则会更新快照（ReadView）
+> 事务A如果有更新操作，则会更新快照（ReadView）
 <img width="733" alt="image" src="https://github.com/1130646208/interview_knowledge/assets/20124029/30eb55ad-a3d7-4410-a27d-4cd58f1efcbf">
 
 * 读未提交（Read Uncommitted）允许脏读，就是在该隔离级别下，可能读到其他会话未提交事务修改的数据，存在脏读、不可重读读、幻读的问题。

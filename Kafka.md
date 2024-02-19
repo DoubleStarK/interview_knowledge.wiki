@@ -4,9 +4,9 @@
 [#](https://javabetter.cn/interview/kafka-40.html#_23%E3%80%81%E5%88%86%E5%8C%BA%E5%89%AF%E6%9C%AC%E4%BB%80%E4%B9%88%E6%83%85%E5%86%B5%E4%B8%8B%E4%BC%9A%E4%BB%8E-isr-%E4%B8%AD%E5%89%94%E5%87%BA)
 
 - AR、ISR、OSR 三者的概念
-* AR：分区中所有副本称为 AR
-* ISR：所有* 与主副本保持一定程度同步的副本（包括主副本）称为 ISR
-* OSR：与主副本滞后过多的副本组成 OSR
+    * AR：分区中所有副本称为 AR
+    * ISR：所有与主副本保持一定程度同步的副本（包括主副本）称为 ISR
+    * OSR：与主副本滞后过多的副本组成 OSR
 
 - Kafka 中消费者与消费者组的关系与负载均衡实现：一个组内可以有多个Consumer，它们共享一个全局唯一的Group ID。组内的所有Consumer协调在一起来消费订阅主题（Topic）内的所有分区（Partition）。当然，每个Partition只能由同一个Consumer Group内的一个Consumer 来消费。消费组内的消费者可以使用多线程的方式实现，消费者的数量通常不超过分区的数量，且二者最好保持整数倍的关系，这样不会造成有空闲的消费者。
 > Consumer 订阅的是Topic的Partition，而不是Message。所以在同一时间点上，订阅到同一个分区的Consumer必然属于不同的Consumer Group

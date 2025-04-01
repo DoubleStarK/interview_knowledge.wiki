@@ -1,4 +1,4 @@
-## GMP模型
+## GMP模型（[比较好的一篇文章](https://blog.csdn.net/xmcy001122/article/details/119392934)）
 - 在 Go 1.1版本之前，其实用的就是GM模型。除了G和M以外，还有一个全局协程队列。M如果想要获取G，就需要访问一个全局队列。因此这个全局队列有一把全局的大锁，这把大锁，就成为了性能瓶颈。
 ![GM模型](https://github.com/user-attachments/assets/aebe6a33-70e2-4fcd-a0e4-6ce19261f730)
 
@@ -7,6 +7,10 @@
    - M想要运行G，就得先获取P，然后从 P 的本地队列获取 G。P 的本地队列为空时，就从全局队列里去取。
    - workstealing机制：如果全局队列为空时，M 会从其他 P 的本地队列偷（stealing）一半G放到自己 P 的本地队列。
    - handoff机制：如果M执行G时被阻塞，则交出绑定的P给其他空闲M。
+   - M默认10000个，P默认GOMAXPROCS个
+![image](https://github.com/user-attachments/assets/9e145734-2ac2-4587-9340-ead929de1c3c)
+![image](https://github.com/user-attachments/assets/80a24f78-b38c-4e3d-b42e-3efa898ee61b)
+
 
 ## 什么是g0什么是m0
 - go进程最初创建的系统线程是m0，一个go进程有且仅有一个m0。

@@ -11,6 +11,9 @@
 ![image](https://github.com/user-attachments/assets/9e145734-2ac2-4587-9340-ead929de1c3c)
 ![image](https://github.com/user-attachments/assets/80a24f78-b38c-4e3d-b42e-3efa898ee61b)
 
+## 怎么设置GOMAXPROCS？（[golang gomaxprocs 不匹配引起 runtime 调度性能损耗](https://xiaorui.cc/archives/6334)）
+- GOMAXPROCS不是越大越好，设置过大，会导致上下文切换频繁导致性能下降。一般来讲，用默认值即可！即cpu核心数量
+- 如果涉及到很多阻塞的syscall，则可以适当调大，要用性能测试数据作为标准。
 
 ## 什么是g0什么是m0
 - go进程最初创建的系统线程是m0，一个go进程有且仅有一个m0。

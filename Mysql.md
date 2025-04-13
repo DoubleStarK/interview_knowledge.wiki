@@ -1,4 +1,4 @@
-## mysql回表是什么？如何减少回表次数（[回表讲解](https://javabetter.cn/interview/mysql-suoyin-15.html#_6-%E4%B8%80%E6%AC%A1b-%E6%A0%91%E7%B4%A2%E5%BC%95%E6%A0%91%E6%9F%A5%E6%89%BE%E8%BF%87%E7%A8%8B)[索引下推](https://javabetter.cn/interview/mysql-suoyin-15.html#_10-%E7%B4%A2%E5%BC%95%E4%B8%8B%E6%8E%A8%E4%BA%86%E8%A7%A3%E8%BF%87%E5%90%97-%E4%BB%80%E4%B9%88%E6%98%AF%E7%B4%A2%E5%BC%95%E4%B8%8B%E6%8E%A8)）
+## mysql回表是什么？如何减少回表次数（[回表讲解](https://javabetter.cn/interview/mysql-suoyin-15.html#_6-%E4%B8%80%E6%AC%A1b-%E6%A0%91%E7%B4%A2%E5%BC%95%E6%A0%91%E6%9F%A5%E6%89%BE%E8%BF%87%E7%A8%8B)   [索引下推](https://javabetter.cn/interview/mysql-suoyin-15.html#_10-%E7%B4%A2%E5%BC%95%E4%B8%8B%E6%8E%A8%E4%BA%86%E8%A7%A3%E8%BF%87%E5%90%97-%E4%BB%80%E4%B9%88%E6%98%AF%E7%B4%A2%E5%BC%95%E4%B8%8B%E6%8E%A8)）
 
 
 ## InnoDB的优势

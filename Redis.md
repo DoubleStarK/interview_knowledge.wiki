@@ -27,6 +27,10 @@ Redis 实现高可用主要有三种方式：主从复制、哨兵模式，以�
 - 哨兵模式：哨兵节点监控主从节点，如果主节点故障则重新选举主节点。
 - Redis集群：主从模式下我们可以通过增加 salve 节点来扩展读并发能力，但是没办法扩展写能力和存储能力。而集群模式则中所有节点都是主节点，使用一致性哈希算法进行节点选择。（16384个slot）
 
+## redis一致性哈希的原理（[csdn](https://blog.csdn.net/crazymakercircle/article/details/136142399)）
+* 第一步：key映射为2^32个slot
+* 第二步：slot映射到redis node，关键在此步，用到了hash槽位环
+
 ## 缓存击穿，缓存穿透，缓存雪崩
 ![image](https://github.com/1130646208/interview_knowledge/assets/20124029/bcc6489b-b79c-4ccf-a205-23a74fc0c206)
 **解决方案**

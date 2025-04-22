@@ -72,9 +72,12 @@ OK，酱紫，就有问题了吧，老数据入到缓存了，每次读都是老
 * 3）线程B发起一个读操作，cache miss
 * 4）线程B从DB获取最新数据
 * 5）线程B同时set cache
-![image](https://github.com/user-attachments/assets/1f835b5f-29ee-4829-98e0-d8805798c841)
 
 这种方案没有明显的并发问题，但是有可能步骤二删除缓存失败，虽然概率比较小，优于方案一和方案二，平时工作中也是使用方案三。
+
+或者还可能出现图中的情况：
+![image](https://github.com/user-attachments/assets/1f835b5f-29ee-4829-98e0-d8805798c841)
+这种情况概率也比较低，因为缓存访问比db访问速度快
 
 - **方案4**
 

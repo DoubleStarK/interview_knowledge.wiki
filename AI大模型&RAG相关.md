@@ -14,6 +14,13 @@
 2. 上下文关联能力
 3. 外部工具调用能力
 
+### RAG评估标准
+1. Context Relavence: 检索的上下文是否紧密围绕问题
+2. Faithfulness: 回答是否与上下文事实一致
+3. Answer Relavance: 是否直接回答了问题
+<img width="818" height="410" alt="image" src="https://github.com/user-attachments/assets/99401a77-dcc0-4eb3-969f-45070a7b0e9f" />
+
+
 ### 文档分块chunk
 - 递归分块法
     1. 指定块大小chunk_size

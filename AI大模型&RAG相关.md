@@ -19,7 +19,7 @@
 2. Faithfulness: 回答是否与上下文事实一致
 3. Answer Relavance: 是否直接回答了问题
 <img width="818" height="410" alt="image" src="https://github.com/user-attachments/assets/99401a77-dcc0-4eb3-969f-45070a7b0e9f" />
-
+**RAG评估框架 ragas**
 
 ### 文档分块chunk
 - 递归分块法

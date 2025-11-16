@@ -19,9 +19,20 @@
 2. Faithfulness: 回答是否与上下文事实一致
 3. Answer Relavance: 是否直接回答了问题
 <img width="818" height="410" alt="image" src="https://github.com/user-attachments/assets/99401a77-dcc0-4eb3-969f-45070a7b0e9f" />
-
+ 
 
 **RAG评估框架 ragas**
+
+### 检索增强
+- 检索两大形态: 
+    - 稀疏检索(如TF-IDF,BM25-BestMatch25. **缺点**:只注重关键词忽略了顺序,可能造成语义完全相反,如:送B的礼物,B送的礼物)
+    - 稠密检索(将文本信息转为embedding向量,基于bert架构GTE/BGE. **缺点**: 信息压缩存在信息丢失的风险)
+- 查询增强:
+    - Query2Doc: 用LLM丰富问题信息
+    - HyDE(假设性文档向量): 用LLM对问题做出n个回答, 再将n个问题embedding向量求均值做检索
+    - 子问题查询: 将问题拆解成多个子问题, **针对用户问题特别复杂的情形**
+    - 查询改写: 利用LLM将问题从多角度进行重写, **针对用户措辞不清的情况**
+    - Take a Step Back: 利用LLM将问题抽象到更高\更广泛的层次, **针对用户问题太具体的情形**
 
 ### 文档分块chunk
 - 递归分块法

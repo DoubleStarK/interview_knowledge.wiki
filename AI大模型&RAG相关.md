@@ -33,10 +33,20 @@
     - 子问题查询: 将问题拆解成多个子问题, **针对用户问题特别复杂的情形**
     - 查询改写: 利用LLM将问题从多角度进行重写, **针对用户措辞不清的情况**
     - Take a Step Back: 利用LLM将问题抽象到更高\更广泛的层次, **针对用户问题太具体的情形**
+
 - 多索引增强: 通过对一个文档提供不同类型的embedding索引，从不同角度匹配检索，提高检索精度
     - 父子文档（small2big）: _经验表明开源embedding模型对短文本提取语义效果更好。_ 文档块分成更小的块，用更小块做索引，相似度查询用的是small chunk，但是返回的文档是small对应的big chunk
     - 总结索引: 将big chunk通过LLM做出总结，并对总结进行embedding，查询出来的是总结对应的big chunk
     - 文档假设问题: 将big chunk通过LLM提出假设问题，在假设问题上做embedding，查询返回的文档是假设问题对应的big chunk
+
+- 检索后增强技术
+    - 融合检索：BM25+embedding，通过稀疏检索和向量稠密检索出top-2k个文档，再融合计算2k个结果的分数。
+<img width="795" height="439" alt="image" src="https://github.com/user-attachments/assets/a5ae3985-f344-432c-a7d4-b31e9e15722f" />
+    - 重排序rerank: 基于深度学习模型（Cohere Rerank、bge-rerank-large）rerank——即将多个检索结果通过模型给出相关性打分，打分基于 问题和候选文档的相关性
+    - 迭代检索: 将LLM的回答+问题 N次（迭代次数） 送回LLM
+<img width="423" height="436" alt="image" src="https://github.com/user-attachments/assets/9fa938ae-fd67-489b-b403-ff655065a2b8" />
+
+
 
 ### 文档分块chunk
 - 递归分块法

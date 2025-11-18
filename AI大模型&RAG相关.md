@@ -44,6 +44,7 @@
 <img width="795" height="439" alt="image" src="https://github.com/user-attachments/assets/a5ae3985-f344-432c-a7d4-b31e9e15722f" />
     - 重排序rerank: 基于深度学习模型（Cohere Rerank、bge-rerank-large）rerank——即将多个检索结果通过模型给出相关性打分，打分基于 问题和候选文档的相关性
     - 迭代检索: 将LLM的回答+问题 N次（迭代次数） 送回LLM
+
 <img width="423" height="436" alt="image" src="https://github.com/user-attachments/assets/9fa938ae-fd67-489b-b403-ff655065a2b8" />
 
 

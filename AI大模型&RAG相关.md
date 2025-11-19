@@ -42,7 +42,7 @@
 - 检索后增强技术
     - 融合检索：BM25+embedding，通过稀疏检索和向量稠密检索出top-2k个文档，再融合计算2k个结果的分数。
 
-    - 重排序rerank: 基于深度学习模型（Cohere Rerank、bge-rerank-large）rerank——即将多个检索结果通过模型给出相关性打分，打分基于 问题和候选文档的相关性
+    - 重排序rerank: 基于深度学习模型（Cohere Rerank、bge-rerank-large）rerank——即将多个检索结果通过模型给出相关性打分，打分基于 **问题和候选文档** 的相关性
 
     - 迭代检索: 将LLM的回答+问题 N次（迭代次数） 送回LLM
 

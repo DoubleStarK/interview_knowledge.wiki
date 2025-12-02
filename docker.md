@@ -20,9 +20,13 @@
 ### Docker network
 - bridge模式：docker0网桥相当于路由器，容器相当于电脑，通过nat技术实现端口映射；适合单机部署，多容器需要相互通信
 <img width="348" height="568" alt="image" src="https://github.com/user-attachments/assets/10202673-930d-4820-a65d-28f2d9c998e9" />
+
 - host模式：共享宿主机网络，通信效率高。
 <img width="509" height="536" alt="image" src="https://github.com/user-attachments/assets/0fbefbf6-87e6-43e2-9644-b31bc93031b8" />
+
 - null模式：容器内只有回环地址
+
 - container模式：允许容器加入其他容器的网络命名空间，共享网络环境
+
 <img width="1008" height="498" alt="image" src="https://github.com/user-attachments/assets/6168a44f-0ab5-43b5-9f96-0d136392f00b" />
 

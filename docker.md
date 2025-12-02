@@ -30,3 +30,7 @@
 
 <img width="1008" height="498" alt="image" src="https://github.com/user-attachments/assets/6168a44f-0ab5-43b5-9f96-0d136392f00b" />
 
+### 容器进程启动
+- docker daemon（接受用户命令） -> containerd（创建容器） -> runc（创建namespace，设置cgroups，挂载文件系统，执行容器进程） -> linux kernel -> container
+<img width="1043" height="387" alt="image" src="https://github.com/user-attachments/assets/e4f07195-1a7e-432c-ab30-082ea01ee1ed" />
+

@@ -9,13 +9,26 @@
 <img width="933" height="360" alt="image" src="https://github.com/user-attachments/assets/8c7b14f2-a201-410f-b793-6d5494c41609" />
 
 ### UFS 之 OverlayFS
-- 结构：分为upper dir（容器层）和lower dir（镜像层），merged（对外展示）
+- 结构：分为upper dir（容器层，读写）和lower dir（镜像层,只读），merged（对外展示），work（fs工作区，copy文件的时候用）
 - 读取逻辑：
     - 容器层不存在的文件，需要读取镜像层
     - 只存在于容器层的文件，直接读取容器层
     - 同时存在，会读取容器层文件，镜像层文件会被隐藏
     - 第一次修改容器层不存在的文件时，执行copy，再修改
     - 删除文件时，在 镜像层 创建一个whiteout文件隐藏之；删除目录时，容器层 创建一个不透明目录
+
+### OverlayFS实践
+```bash
+root@6e3963ca8ae2:/etc# mkdir -p /tmp/overlay/{lower,upper,work,merged}
+root@6e3963ca8ae2:/etc# cd /tmp/overlay/
+root@6e3963ca8ae2:/tmp/overlay# ls
+lower  merged  upper  work
+root@6e3963ca8ae2:/tmp/overlay# mount -t overlay overlay -o lowerdir=/tmp/overlay/lower/,upperdir=/tmp/overlay/upper/,workdir=/tmp/overlay/work/ /tmp/overlay/merged # 挂载，第二个overlay只是个占位符
+# 接下来在lower层新建两个文件original.txt,shared.txt，在merge层对original.txt进行修改，新建new_file.txt,删除shared.txt,新建文件夹new_dir/
+# 视图将变成如下：
+```
+<img width="237" height="123" alt="image" src="https://github.com/user-attachments/assets/52c9a8f2-252d-4e79-80ca-890fe70f8187" />
+
 
 ### Docker network
 - bridge模式：docker0网桥相当于路由器，容器相当于电脑，通过nat技术实现端口映射；适合单机部署，多容器需要相互通信

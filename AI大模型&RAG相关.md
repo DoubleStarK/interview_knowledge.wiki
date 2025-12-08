@@ -25,10 +25,12 @@ deepseek：deepseekv2
 
 ### 为什么有了超长上下文还需要RAG？
 消耗资源，性能下降
+
 ### 为什么有了大模型还需要RAG？
 1. 企业业务需要私有数据支撑
 2. 内部知识库是不断变化的，需要及时更新
 3. 内容要准确并可以追溯可以解释
+
 ### RAG（Retrieval-Augmented Generation（检索增强生成））三大核心
 知识库+检索+大语言模型
 
@@ -36,6 +38,14 @@ deepseek：deepseekv2
 1. 信息抽取能力
 2. 上下文关联能力
 3. 外部工具调用能力
+
+### RAG新范式，Self-RAG
+- 可以使用langgraph实现
+- langgraph通过节点和边来定义工作流，其中给每个节点可以执行特定任务，而侧边定义了数据如何在这些任务之间流动，一个例子：
+
+<img width="474" height="416" alt="image" src="https://github.com/user-attachments/assets/97806a3f-a0a3-4d71-85e6-e7658b6204c3" />
+
+- 
 
 ### RAG评估标准
 1. Context Relavence: 检索的上下文是否紧密围绕问题
@@ -113,7 +123,7 @@ deepseek：deepseekv2
 - 张三        - 认识(无方向性) - 李四
 - 张三        - 住在(有方向性)        - 北京
 
-### 如何存储知识图谱
+### 如何存储知识图谱————主流图数据库介绍
 
 能力 | Nebula Graph | Neo4j
 -- | -- | --
@@ -121,6 +131,26 @@ deepseek：deepseekv2
 查询语言 | 使用 GQL（Graph Query Language），过程式语言，适用于复杂图查询 | 使用 Cypher 查询语言，声明式语言，易于学习且功能丰富
 数据模型 | 基于图数据模型，使用节点、边和属性表示实体及其关系 | 基于图数据模型，使用节点、关系和属性表示数据
 分布式能力 | 从一开始就设计为分布式系统，可以水平扩展以应对大数据量和高并发访问 | 最初不是分布式设计，但支持集群模式以实现水平扩展
+
+### RAG和graph RAG有什么区别
+- RAG:用平面文档来表示知识
+- Graph RAG：使用层级结构和关系来表达知识，能自然表达层级和非层级关系，符合现实世界的知识组织方式
+- RAG：使用向量检索
+- Graph RAG：使用图遍历算法，能捕捉信息片段之间的复杂关系，提供更丰富、更具语境的检索结果
+- 此外：Graph RAG还支持 多跳查询、语句关联查询、推理查询（根据症状推理疾病，给出建议）
+
+### 如何构建Graph RAG
+- 利用LLM总结问题中的关键词再检索：如 ‘总结哪些公司进行了企业转型？’ ->LLM-> ‘总结、公司、企业转型’ -> 检索图数据库 -> LLM总结答案
+
+# AI Agent
+- 著名AI Agent项目
+<img width="829" height="367" alt="image" src="https://github.com/user-attachments/assets/0740e913-ec5a-4c7b-a27f-7311c04f3f4c" />
+
+- 一个框架：ReAct框架
+<img width="729" height="430" alt="image" src="https://github.com/user-attachments/assets/8b66f97b-7bf9-4bff-9201-e81d6b67473c" />
+
+<img width="568" height="259" alt="image" src="https://github.com/user-attachments/assets/c205c51b-9501-48ff-925f-6c65cfb22add" />
+
 
 # 项目相关
 ### 项目————企业员工智能问答助手

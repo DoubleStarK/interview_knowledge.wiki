@@ -21,6 +21,27 @@ deepseek：deepseekv2
 - top-p：p=0.5表示概率在前50%的都有概率被选择
 - max-tokens：停止生成之前可以生成的最大token数量# 
 
+### 大模型微调finetune
+- 什么是微调: 通过给定的训练数据,更新大语言模型参数,让大模型适配自己的任务
+- 什么情况需要微调: 
+  - 问题没问清楚? 调整prompt
+  - 缺少领域知识? 利用RAG
+  - 缺少领域内特定逻辑能力? 微调
+  - 想用小模型替代大模型? 微调
+
+- 参数高效微调(PEFT, parameter efficient fine-tuning): 将大模型的参数固定住,天加少量需要学习的参数,极大降低训练成本
+<img width="1084" height="254" alt="image" src="https://github.com/user-attachments/assets/80a36a00-f6d1-4e67-8db8-cc35191846d7" />
+  - 其中最常用的是LoRA,低秩拆解
+<img width="835" height="453" alt="image" src="https://github.com/user-attachments/assets/578e3500-a795-473d-9713-9f6aa2b65c51" />
+
+- 大模型微调框架
+ - 阿里: ms-swift
+ - llamaindex
+
+- 微调注意事项
+  - 数据准备:
+  - 灾难性遗忘:
+
 # RAG知识库学习
 
 ### 为什么有了超长上下文还需要RAG？
@@ -146,10 +167,20 @@ deepseek：deepseekv2
 - 著名AI Agent项目
 <img width="829" height="367" alt="image" src="https://github.com/user-attachments/assets/0740e913-ec5a-4c7b-a27f-7311c04f3f4c" />
 
-- 一个框架：ReAct框架
+- ReAct模式(Reason-Action)
+  - 纯推理（Reason-only）：只让模型输出思考过程，不执行实际行动。比如问 “今天上海的气温是多少”，模型可能会说 “我需要查天气网站，但我现在做不到”，最终无法给出答案。
+  - 纯行动（Act-only）：按预设流程直接调用工具，没有推理环节。比如查天气时，不管用户问的是 “今天” 还是 “明天”，都默认查当天数据，容易出错
+  - 而 ReAct 的独特之处在于：它让推理成为行动的 “导航仪”，让行动成为推理的 “信息源”。
+
+- 利用ReAct实现RAG-router
+  - RAG Router
+<img width="473" height="252" alt="image" src="https://github.com/user-attachments/assets/c21d9f8b-6755-4f62-bb2c-dfdd57f6ff42" />
+
+  - 实操:
 <img width="729" height="430" alt="image" src="https://github.com/user-attachments/assets/8b66f97b-7bf9-4bff-9201-e81d6b67473c" />
 
 <img width="568" height="259" alt="image" src="https://github.com/user-attachments/assets/c205c51b-9501-48ff-925f-6c65cfb22add" />
+
 
 
 # 项目相关

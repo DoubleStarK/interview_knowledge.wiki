@@ -81,10 +81,10 @@ deepseek：deepseekv2
 
 - 
 
-### RAG评估标准
-1. Context Relavence: 检索的上下文是否紧密围绕问题
-2. Faithfulness: 回答是否与上下文事实一致
-3. Answer Relavance: 是否直接回答了问题
+### RAG评估标准（注记：与问题相关的叫相关性）
+1. Faithfulness: **答案**是否与**上下文**事实一致
+2. Context Relavence: 检索的**上下文**是否紧密围绕**问题**
+3. Answer Relavance: **答案**是否直接回答了**问题**
 <img width="818" height="410" alt="image" src="https://github.com/user-attachments/assets/99401a77-dcc0-4eb3-969f-45070a7b0e9f" />
  
 

@@ -80,18 +80,48 @@
 
 <img width="474" height="416" alt="image" src="https://github.com/user-attachments/assets/97806a3f-a0a3-4d71-85e6-e7658b6204c3" />
 
-- 
 
 ### RAG评估标准（注记：与问题相关的叫相关性）
 1. Faithfulness: **答案**是否与**上下文**事实一致
 2. Context Relavence: 检索的**上下文**是否紧密围绕**问题**
 3. Answer Relavance: **答案**是否直接回答了**问题**
 <img width="818" height="410" alt="image" src="https://github.com/user-attachments/assets/99401a77-dcc0-4eb3-969f-45070a7b0e9f" />
- 
 
 **RAG评估框架 ragas**
 
-### 检索增强
+### RAG之————文档分块chunk
+- 递归分块法
+    1. 指定块大小chunk_size
+    2. 指定 从粗到细的粒度. 段落->句子->单词->字
+    3. 按照从粗到细的粒度分割, 小于chunk_size就结束
+- 智能语义分块---基于embedding语义分块
+    1. 将文本按照句子粒度进行分割
+    2. 设置滑动窗口长度
+    3. 分别计算前后两个窗口文本的embedding相似度
+    4. 相邻且符合与之的句子会被归入一个语义块
+- 智能语义分块---基于模型的语义分块
+<img width="978" height="516" alt="image" src="https://github.com/user-attachments/assets/63c4186f-deb2-4b85-b384-f3fcf6456760" />
+
+### embedding是如何练成的？
+- BERT架构：完形填空、下一句预测提高模型对词语语义的理解
+- GTE/BGE架构：在BERT架构基础上加入对比学习和度量学习，性能更好
+- 如何挑选：重要参考MTEB(大规模文本嵌入基准测试。它是一个用来评估 文本向量表示（Text Embeddings）模型 性能的权威基准),基于MTEB选择基准模型之后，基于自检数据集测试模型性能
+
+### embedding检索————向量数据库
+- 与关系型数据库的区别：主要用来查询，另外在索引、存储的数据也不同
+<img width="864" height="362" alt="image" src="https://github.com/user-attachments/assets/475ce0be-5491-47d8-bcf1-4dcec4da6feb" />
+
+- 主流向量数据库
+    - chroma（1w-100w数据量）：开源，支持服务端和本地部署，集成langchain、llamaindex等框架
+    - milvus（100w-1亿数据量）：开源，支持服务端和本地部署+集群部署，集成langchain、llamaindex等框架；支持访问权限
+
+- 相似度计算：欧氏距离、余弦相似度（只关注向量的方向，与向量大小无瓜，所以适合长度不等的文本，还能自动忽略向量的0值）。
+
+- 向量数据库的索引优化：
+    - ANN(近似最近邻搜索)——用Kmeans聚类将所有数据划分为K块，每个块计算中心点；用中心点代表块内的数据，搜索的时候按照中心点搜索，找到中心点之后再在此区域中全表扫描取topk
+    - HNSW（基于分层的图索引）——1. 分层 2. layer0-layerN 按照指数衰减关系决定每层的元素数量 3. layer0是全部数据，随机抽取数据放到layer1...以此类推。4. 每一层每个元素找到K个最近邻居，构建k近邻图. 搜索过程见下图：
+
+### RAG之————检索增强
 - 检索两大形态: 
     - 稀疏检索(如TF-IDF,BM25-BestMatch25. **缺点**:只注重关键词忽略了顺序,可能造成语义完全相反,如:送B的礼物,B送的礼物)
     - 稠密检索(将文本信息转为embedding向量,基于bert架构GTE/BGE. **缺点**: 信息压缩存在信息丢失的风险)
@@ -118,38 +148,6 @@
 
 <img width="423" height="436" alt="image" src="https://github.com/user-attachments/assets/9fa938ae-fd67-489b-b403-ff655065a2b8"/>
 
-
-### 文档分块chunk
-- 递归分块法
-    1. 指定块大小chunk_size
-    2. 指定 从粗到细的粒度. 段落->句子->单词->字
-    3. 按照从粗到细的粒度分割, 小于chunk_size就结束
-- 智能语义分块---基于embedding语义分块
-    1. 将文本按照句子粒度进行分割
-    2. 设置滑动窗口长度
-    3. 分别计算前后两个窗口文本的embedding相似度
-    4. 相邻且符合与之的句子会被归入一个语义块
-- 智能语义分块---基于模型的语义分块
-<img width="978" height="516" alt="image" src="https://github.com/user-attachments/assets/63c4186f-deb2-4b85-b384-f3fcf6456760" />
-
-### embedding是如何练成的？
-- BERT架构：完形填空、下一句预测提高模型对词语语义的理解
-- GTE/BGE架构：在BERT架构基础上加入对比学习和度量学习，性能更好
-- 如何挑选：重要参考MTEB(大规模文本嵌入基准测试。它是一个用来评估 文本向量表示（Text Embeddings）模型 性能的权威基准),基于MTEB选择基准模型之后，基于自检数据集测试模型性能
-
-### 向量数据库
-- 与关系型数据库的区别：主要用来查询，另外在索引、存储的数据也不同
-<img width="864" height="362" alt="image" src="https://github.com/user-attachments/assets/475ce0be-5491-47d8-bcf1-4dcec4da6feb" />
-
-- 主流向量数据库
-    - chroma（1w-100w数据量）：开源，支持服务端和本地部署，集成langchain、llamaindex等框架
-    - milvus（100w-1亿数据量）：开源，支持服务端和本地部署+集群部署，集成langchain、llamaindex等框架；支持访问权限
-
-- 相似度计算：欧氏距离、余弦相似度（只关注向量的方向，与向量大小无瓜，所以适合长度不等的文本，还能自动忽略向量的0值）。
-
-- 向量数据库的索引优化：
-    - ANN(近似最近邻搜索)——用Kmeans聚类将所有数据划分为K块，每个块计算中心点；用中心点代表块内的数据，搜索的时候按照中心点搜索，找到中心点之后再在此区域中全表扫描取topk
-    - HNSW（基于分层的图索引）——1. 分层 2. layer0-layerN 按照指数衰减关系决定每层的元素数量 3. layer0是全部数据，随机抽取数据放到layer1...以此类推。4. 每一层每个元素找到K个最近邻居，构建k近邻图. 搜索过程见下图：
 
 # 知识图谱相关知识
 

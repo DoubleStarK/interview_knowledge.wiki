@@ -21,12 +21,33 @@
 > HW：指的是消费者能见到的最大的 offset，ISR 队列中最小的 LEO。
 ![image](https://github.com/1130646208/interview_knowledge/assets/20124029/924926cf-d06c-4bd0-841d-fde6af6d28ad)
 
+## Kafka文件存储机制
+- topic -> partition -> segment(log文件+index文件) 
+<img width="942" height="542" alt="image" src="https://github.com/user-attachments/assets/77830956-8c0a-4f06-812a-8a98f8977fe5" />
+
+- partition的文件表现是一个一个文件夹, 名称为 {partition}-{num}
+- log和index的文件名就是其中第一条消息的offset,后缀不同
+
+
 ## Kafka快的原因
-- 文件结构保证顺序IO
-- Page cache内存映射文件,直接操作内存
-- 文件分段和.index索引文件
+- 存储层:
+  - 文件结构保证顺序IO
+  - 文件分段和.index .timeindex索引文件
+  - Page cache内存映射文件,直接操作内存,异步刷盘
 - 零拷贝技术，linux中的sendfile
 > 无零拷贝和有零拷贝技术对比（不用经过application buffer）
+
+> 传统文件传输流程
+> 1. 磁盘 -> 内核缓冲区 (DMA 拷贝)
+> 2. 内核缓冲区 -> 用户缓冲区 (CPU 拷贝)
+> 3. 用户缓冲区 -> socket 缓冲区 (CPU 拷贝)
+> 4. socket 缓冲区 -> 网卡 (DMA 拷贝)
+> 共涉及：4 次上下文切换 + 2 次 CPU 拷贝 + 2 次 DMA 拷贝
+
+> 零拷贝文件传输流程
+> 1. 磁盘 -> 内核缓冲区 (DMA 拷贝)
+> 2. 内核缓冲区 -> 网卡 (DMA 拷贝)
+> 共涉及：2 次上下文切换 + 0 次 CPU 拷贝 + 2 次 DMA 拷贝
 ![image](https://github.com/1130646208/interview_knowledge/assets/20124029/88546c8a-8317-496c-b93c-87dd628e65a4)
 ![image](https://github.com/1130646208/interview_knowledge/assets/20124029/1b792f23-a2a1-4071-8f84-3ce2bb59faf3)
 

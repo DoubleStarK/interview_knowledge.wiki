@@ -28,14 +28,16 @@ Serializable | × | × | ×
 * 可重复读（Repeatable Read）就是在一个事务里相同条件下，无论何时查到的数据都和第一次查到的数据一致。这是 MySQL 数据库 InnoDB 引擎默认的事务隔离级别。在范围查询时存在幻读的问题。
 * 串行化（Serializable）是最高的事务隔离级别，它严格服从 ACID 特性的隔离级别。所有的事务依次逐个执行，事务之间互不干扰，该级别可以防止脏读、不可重复读以及幻读。但每个事务读数据时都需要获取表级的共享锁，导致读和写都会阻塞，性能极低。
 
-## MVCC多版本并发控制
+## MVCC多版本并发控制 
+[MVCC详解](https://www.cnblogs.com/xibuhaohao/p/11065532.html)
 > MVCC只在 READ COMMITTED 和 REPEATABLE READ 两个隔离级别下工作。
 
 <img width="638" height="400" alt="image" src="https://github.com/user-attachments/assets/b8aa137c-96bc-4694-b656-5f98be0fa825" />
 
 * MVCC对于每条记录都会有一个隐藏字段trx_id，对于这条记录的每次操作，这条记录都会链接到一个更新的记录trx_id+1（版本链）.
+* ReadView 是一个数组，包含当前活跃的trx_ids。如果版本链数据的trx_id在trx_ids中，说明还未提交；不在其中，说明已提交。
 * read-committed、repeatable-read 这两个隔离级别的一个很大不同就是：生成ReadView的时机不同
-* ReadView生成区别：**read-committed** —— 每次查询数据前都生成一个 ReadView，trx_ids 将更新为[ 4 ]，版本链通过 trx_id 对比查找到的结果就是源宝3；**repeatable-read** —— 在第一次查询数据时生成一个 ReadView，之后的读都复用之前的。不会有重建的 ReadView , trx_ids 还是 [ 3 ]，MySQL 认为事务3未完成，所以 select 的结果是源宝2。第2次 select 结果和第1次一样，所以叫可重复读。
+* ReadView生成区别：**read-committed** —— 本事务中，每次查询数据前都生成一个 ReadView。图中trx_ids 将更新为[ 4 ]，版本链通过 trx_id 对比查找到的结果就是源宝3；**repeatable-read** —— 本事务中，在第一次查询数据时生成一个 ReadView，之后的读都复用之前的。不会有重建的 ReadView , trx_ids 还是 [ 3 ]，MySQL 认为事务3未完成，所以 select 的结果是源宝2。第2次 select 结果和第1次一样，所以叫可重复读。
 
 ## Mysql锁最全的一集
 https://juejin.cn/post/6931752749545553933

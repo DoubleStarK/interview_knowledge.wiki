@@ -31,7 +31,8 @@ Serializable | × | × | ×
 ## MVCC多版本并发控制
 > MVCC只在 READ COMMITTED 和 REPEATABLE READ 两个隔离级别下工作。
 
-![image](https://github.com/1130646208/interview_knowledge/assets/20124029/6b41644b-b216-40ef-94db-fcc1970c15ff)
+<img width="638" height="400" alt="image" src="https://github.com/user-attachments/assets/b8aa137c-96bc-4694-b656-5f98be0fa825" />
+
 * MVCC对于每条记录都会有一个隐藏字段trx_id，对于这条记录的每次操作，这条记录都会链接到一个更新的记录trx_id+1（版本链）.
 * read-committed、repeatable-read 这两个隔离级别的一个很大不同就是：生成ReadView的时机不同
 * ReadView生成区别：**read-committed** —— 每次查询数据前都生成一个 ReadView，trx_ids 将更新为[ 4 ]，版本链通过 trx_id 对比查找到的结果就是源宝3；**repeatable-read** —— 在第一次查询数据时生成一个 ReadView，之后的读都复用之前的。不会有重建的 ReadView , trx_ids 还是 [ 3 ]，MySQL 认为事务3未完成，所以 select 的结果是源宝2。第2次 select 结果和第1次一样，所以叫可重复读。

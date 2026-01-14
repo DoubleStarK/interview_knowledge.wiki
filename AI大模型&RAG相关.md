@@ -87,6 +87,11 @@
 3. Answer Relavance: **答案**是否直接回答了**问题**
 <img width="818" height="410" alt="image" src="https://github.com/user-attachments/assets/99401a77-dcc0-4eb3-969f-45070a7b0e9f" />
 
+### RAG评估三大步骤
+1. 构建数据集
+2. 确定指标
+3. 执行评估
+
 **RAG评估框架 ragas**
 
 ### RAG之————文档分块chunk

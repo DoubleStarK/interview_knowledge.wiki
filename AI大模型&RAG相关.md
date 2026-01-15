@@ -190,6 +190,12 @@
   - 纯行动（Act-only）：按预设流程直接调用工具，没有推理环节。比如查天气时，不管用户问的是 “今天” 还是 “明天”，都默认查当天数据，容易出错
   - 而 ReAct 的模式：Thought-Action-Observation，它让推理成为行动的 “导航仪”，让行动成为推理的 “信息源”。
 
+- 除了ReAct模式，还有其他两种Agent-Loop模式，他们的对比如下[原文链接](https://github.com/datawhalechina/hello-agents/blob/main/docs/chapter4/%E7%AC%AC%E5%9B%9B%E7%AB%A0%20%E6%99%BA%E8%83%BD%E4%BD%93%E7%BB%8F%E5%85%B8%E8%8C%83%E5%BC%8F%E6%9E%84%E5%BB%BA.md#45-%E6%9C%AC%E7%AB%A0%E5%B0%8F%E7%BB%93)：
+  - Reflection模式
+  - Plan-And-Solve模式
+
+<img alt="image" src="https://raw.githubusercontent.com/datawhalechina/Hello-Agents/main/docs/images/4-figures/4-4.png" />
+
 - 利用ReAct实现RAG-router
   - RAG Router
 <img width="473" height="252" alt="image" src="https://github.com/user-attachments/assets/c21d9f8b-6755-4f62-bb2c-dfdd57f6ff42" />

@@ -38,8 +38,59 @@ RSS (OS 层级) | 实际物理内存占用。这是 Docker/K8s 监控到的真�
 
 ## pprof相关
 - 如何抓取pprof：go tool pprof localhost:9090/debug/pprof/{goroutine,heap,profile} , 分别为 {协程数量，对象分配，cpu占用}
-- 查看 curl -s localhost:8080/debug/pprof/heap?debug=1 | head -n 10
+- 查看当前堆占用情况 curl -s localhost:8080/debug/pprof/heap?debug=1 | head -n 100
+```
+opd-budgetbackend-live-sg(ops4|10.210.45.3:8080)@~/go/src/git.garena.com/shopee/sz-devops/OPD/budget/budget_backend$ curl -s  localhost:8080/debug/pprof/heap?debug=1 | head -n 100                                                        
+heap profile: 1237: 472410560 [109390: 9473642080] @ heap/1048576                                                                                                                                                                          
+417: 122978304 [417(对象数量): 122978304（占用字节）] @ 0xdc5d2a 0xdc5bd1 0xdc0a28 0xdc6b09 0xdc6b0a 0x449e26 0x449d71 0x449d71 0x449d71 0x449d71 0x43cdd3 0x46d781                                                                                              
+#       0xdc5d29        github.com/allegro/bigcache/v3/queue.NewBytesQueue+0x2a9        /root/go/pkg/mod/github.com/allegro/bigcache/v3@v3.1.0/queue/bytes_queue.go:65                                                                     
+#       0xdc5bd0        github.com/allegro/bigcache/v3.initNewShard+0x150               /root/go/pkg/mod/github.com/allegro/bigcache/v3@v3.1.0/shard.go:443                                                                                
+#       0xdc0a27        github.com/allegro/bigcache/v3.newBigCache+0x587                /root/go/pkg/mod/github.com/allegro/bigcache/v3@v3.1.0/bigcache.go:98                                                                              
+#       0xdc6b08        github.com/allegro/bigcache/v3.New+0x168                        /root/go/pkg/mod/github.com/allegro/bigcache/v3@v3.1.0/bigcache.go:46                                                                              
+#       0xdc6b09        budget_backend/internal/pkg/mylog.init.0+0x169                  /root/go/src/git.garena.com/shopee/sz-devops/OPD/budget/budget_backend/internal/pkg/mylog/logger.go:20                                             
+#       0x449e25        runtime.doInit+0x125                                            /usr/local/go/src/runtime/proc.go:6222                                                                                                             
+#       0x449d70        runtime.doInit+0x70                                             /usr/local/go/src/runtime/proc.go:6199                                                                                                             
+#       0x449d70        runtime.doInit+0x70                                             /usr/local/go/src/runtime/proc.go:6199                                                                                                             
+#       0x449d70        runtime.doInit+0x70                                             /usr/local/go/src/runtime/proc.go:6199                                                                                                             
+#       0x449d70        runtime.doInit+0x70                                             /usr/local/go/src/runtime/proc.go:6199                                                                                                             
+#       0x43cdd2        runtime.main+0x1d2                                              /usr/local/go/src/runtime/proc.go:233                                                                                                              
+                                                                                                                                                                                                                                           
+232: 121634816 [232: 121634816] @ 0xdbfd3e 0xdbfc15 0xdc406f 0xdc118d 0xfc3450 0xfc4a8b 0xfc3b27 0x46d781                                                                                                                                  
+#       0xdbfd3d        github.com/allegro/bigcache/v3/queue.(*BytesQueue).allocateAdditionalMemory+0x9d        /root/go/pkg/mod/github.com/allegro/bigcache/v3@v3.1.0/queue/bytes_queue.go:119                                            
+#       0xdbfc14        github.com/allegro/bigcache/v3/queue.(*BytesQueue).Push+0x194                           /root/go/pkg/mod/github.com/allegro/bigcache/v3@v3.1.0/queue/bytes_queue.go:97                                             
+#       0xdc406e        github.com/allegro/bigcache/v3.(*cacheShard).set+0x3ae                                  /root/go/pkg/mod/github.com/allegro/bigcache/v3@v3.1.0/shard.go:142                                                        
+#       0xdc118c        github.com/allegro/bigcache/v3.(*BigCache).Set+0x8c                                     /root/go/pkg/mod/github.com/allegro/bigcache/v3@v3.1.0/bigcache.go:152                                                     
+#       0xfc344f        budget_backend/internal/cache.(*defaultLocalCache).Set+0x6f                             /root/go/src/git.garena.com/shopee/sz-devops/OPD/budget/budget_backend/internal/cache/cache.go:47                          
+#       0xfc4a8a        budget_backend/internal/cache.RefreshCache+0xe8a                                        /root/go/src/git.garena.com/shopee/sz-devops/OPD/budget/budget_backend/internal/cache/cache.go:188                         
+#       0xfc3b26        budget_backend/internal/cache.Init.func1+0x206                                          /root/go/src/git.garena.com/shopee/sz-devops/OPD/budget/budget_backend/internal/cache/cache.go:79  
 
+```
+
+- 查看当前堆内存占用详情：curl -s localhost:8080/debug/pprof/heap?debug=1 | grep -i "memstats" -A 20
+```
+curl -s localhost:8080/debug/pprof/heap?debug=1 | grep -i "memstat" -A 20
+# runtime.MemStats
+# Alloc = 783868320
+# TotalAlloc = 44116188536
+# Sys = 4945497752
+# Lookups = 0
+# Mallocs = 600895999
+# Frees = 599813017
+# HeapAlloc = 783868320
+# HeapSys = 4675043328 分配过的
+# HeapIdle = 3882647552 闲置但未归还
+# HeapInuse = 792395776
+# HeapReleased = 3825942528
+# HeapObjects = 1082982
+# Stack = 1605632 / 1605632
+# MSpan = 1592832 / 52485120
+# MCache = 9600 / 15600
+# BuckHashSys = 3529951
+# GCSys = 206202944
+# OtherSys = 6615177
+# NextGC = 1508420848
+# LastGC = 1772255292281436381
+```
 
 ## 什么是g0什么是m0
 - go进程最初创建的系统线程是m0，一个go进程有且仅有一个m0。

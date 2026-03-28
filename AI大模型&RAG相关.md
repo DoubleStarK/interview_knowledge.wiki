@@ -205,7 +205,11 @@
 
 <img width="568" height="259" alt="image" src="https://github.com/user-attachments/assets/c205c51b-9501-48ff-925f-6c65cfb22add" />
 
-
+# AI领域认识
+- cursor编程工具的使用,原理
+- 市面的agent智能体平台
+- 大模型评测工具
+- 职业规划
 
 # 项目相关
 ### 项目————企业员工智能问答助手

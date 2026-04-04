@@ -172,4 +172,21 @@ export async function classifyYoloAction(
   // hard_deny: 直接拦截，没得商量
 }
 ```
+<img width="2082" height="1106" alt="image" src="https://github.com/user-attachments/assets/71f17ac0-cbb4-4ab0-b85e-eda2cf151ad7" />
 
+// tools/BashTool/bashSecurity.ts — Bash 安全检查 ID
+const BASH_SECURITY_CHECK_IDS = {
+  INCOMPLETE_COMMANDS: 1,       // 残缺命令（以 tab 或 - 开头）
+  JQ_SYSTEM_FUNCTION: 2,       // jq 的 system() 函数调用
+  OBFUSCATED_FLAGS: 4,         // 混淆的命令行参数
+  SHELL_METACHARACTERS: 5,     // 危险的 shell 元字符
+  DANGEROUS_VARIABLES: 6,      // 危险环境变量注入
+  IFS_INJECTION: 11,           // IFS 变量注入
+  PROC_ENVIRON_ACCESS: 13,     // /proc/environ 访问
+  CONTROL_CHARACTERS: 17,      // 控制字符
+  UNICODE_WHITESPACE: 18,      // Unicode 空白字符欺骗
+  ZSH_DANGEROUS_COMMANDS: 20,  // Zsh 危险命令（zmodload 等）
+  COMMENT_QUOTE_DESYNC: 22,    // 注释与引号状态不同步
+  QUOTED_NEWLINE: 23,          // 引号内换行
+  // ... 共 23 种
+}

@@ -3,7 +3,7 @@
 ### 整体架构
 <img width="1906" height="1674" alt="image" src="https://github.com/user-attachments/assets/cdfe5bff-7587-429d-8e4d-dfd46e4a7348" />
 
-#### Agent循环
+#### 1 Agent循环
 ```ts
 // query.ts
 // query.ts — queryLoop 函数上方
@@ -62,7 +62,7 @@ async function* queryModel(
 }
 ```
 
-#### 工具设计
+#### 2. 工具设计
 
 ```
 // tools.ts — 工具注册文件
@@ -91,3 +91,85 @@ export function getAllBaseTools(): Tools {
   ]
 }
 ```
+
+**工具并发执行策略**: 读操作可以并发执行,一旦遇到写操作,后续的读写都要排队
+
+
+#### 3. 内容检索策略
+
+- 让AI决定自己想搜索什么,怎么搜索,效果反而好于RAG
+
+```
+// memdir/memdir.ts — 记忆搜索指令
+const memSearch = `grep -rn "<search term>" ${autoMemDir} --include="*.md"`
+const transcriptSearch = `grep -rn "<search term>" ${projectDir}/ --include="*.jsonl"`
+```
+
+#### 4. 三层记忆架构
+
+<img width="1642" height="896" alt="image" src="https://github.com/user-attachments/assets/bc7065b8-50ed-47ef-a9d3-8cfdd3653c1d" />
+
+**第一层、MEMORY.md（热数据，常驻加载）**
+
+MEMORY.md 就像一本书的目录，每次对话都会加载到上下文里。如果内容超出限制了怎么办？
+
+**答案是**采用行数截断 + 字节截断双保险，截断时还会在最后一个换行符处切开，不会切到一行的中间。截断之后还追加了一条 WARNING，让 AI 知道「这个索引没加载完整」。这种细节才是 Claude Code 体验好的原因。
+
+**第二层、话题文件（温数据，按需加载）**
+
+你的编码偏好、项目的架构约定、之前踩过的坑这些细节信息，都存在单独的话题文件里，比如 user_role.md、feedback_testing.md。
+
+新对话开始时，Claude Code 会用 Sonnet 小模型来挑选最多 5 个跟当前对话相关的文件加载进来。在负责记忆召回的 findRelevantMemories.ts 文件中，可以看到它挑选记忆的提示词：
+
+```
+// memdir/findRelevantMemories.ts — 记忆召回
+const SELECT_MEMORIES_SYSTEM_PROMPT = `You are selecting memories that will be
+useful to Claude Code as it processes a user's query.
+Return a list of filenames for the memories that will clearly be useful (up to 5).
+- If a list of recently-used tools is provided, do not select memories that are
+  usage reference or API documentation for those tools (Claude Code is already
+  exercising them). DO still select memories containing warnings, gotchas, or
+  known issues about those tools — active use is exactly when those matter.`
+
+```
+
+**第三层、历史对话（冷数据，Grep 搜索）**
+
+更早之前的历史对话会被存成 .jsonl 格式的文件，需要的时候用 Grep 搜关键词就能找到。
+
+总结一下，不同温度的数据用不同方式管理。**热的常驻、温的按需、冷的搜索。**
+
+#### 5. 五级上下文压缩
+
+大模型的上下文窗口是有上限的，随着对话越来越长、工具调用结果越攒越多，token 用量会快速膨胀，不仅费钱，还可能直接超出窗口限制导致请求失败。
+
+Claude Code 为了应对这个问题，设计了五级压缩策略，像漏斗一样层层过滤：
+
+<img width="1922" height="664" alt="image" src="https://github.com/user-attachments/assets/44a1f180-152e-40f9-a962-a0bdf5fa5a09" />
+
+- Snip 剪裁：最轻的一刀，把旧的工具调用结果只保留结构，不保留内容
+- Microcompact 微压缩：把体积大的工具执行结果卸载到缓存里。注意是卸载到缓存而不是直接丢掉，因为子智能体后续可能还需要这些结果
+- Context Collapse 折叠：对中间的对话做折叠摘要，只保留关键信息
+- Autocompact 自动压缩：当上下文占用超过阈值时，触发全量摘要压缩
+- Reactive Compact 应急压缩：最后的兜底，当 API 返回 413 “提示词太长” 错误时紧急触发
+
+#### 6. 安全审查
+
+用 Claude Code 的时候你可以开启 --dangerously-skip-permissions 模式（也叫 YOLO 模式），跳过所有权限确认，让 AI 自己干活。
+
+这模式并不是完全不设防，其实背后还偷偷跑着一个「影子 AI」在帮你把关。
+
+```
+// utils/permissions/yoloClassifier.ts — YOLO 安全分类器
+export async function classifyYoloAction(
+  toolName: string,
+  toolInput: Record<string, unknown>,
+  // ...
+): Promise<'allow' | 'soft_deny' | 'hard_deny'> {
+  // 用一个独立的模型来判断这个操作安不安全
+  // allow: 安全的，直接放行
+  // soft_deny: 有风险，降级成需要手动确认
+  // hard_deny: 直接拦截，没得商量
+}
+```
+

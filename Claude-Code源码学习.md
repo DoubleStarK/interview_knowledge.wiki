@@ -3,7 +3,7 @@
 ### 整体架构
 <img width="1906" height="1674" alt="image" src="https://github.com/user-attachments/assets/cdfe5bff-7587-429d-8e4d-dfd46e4a7348" />
 
-#### 1 Agent循环
+### 1. Agent循环
 ```ts
 // query.ts
 // query.ts — queryLoop 函数上方
@@ -62,7 +62,7 @@ async function* queryModel(
 }
 ```
 
-#### 2. 工具设计
+### 2. 工具设计
 
 ```
 // tools.ts — 工具注册文件
@@ -95,7 +95,7 @@ export function getAllBaseTools(): Tools {
 **工具并发执行策略**: 读操作可以并发执行,一旦遇到写操作,后续的读写都要排队
 
 
-#### 3. 内容检索策略
+### 3. 内容检索策略
 
 - 让AI决定自己想搜索什么,怎么搜索,效果反而好于RAG
 
@@ -105,7 +105,7 @@ const memSearch = `grep -rn "<search term>" ${autoMemDir} --include="*.md"`
 const transcriptSearch = `grep -rn "<search term>" ${projectDir}/ --include="*.jsonl"`
 ```
 
-#### 4. 三层记忆架构
+### 4. 三层记忆架构
 
 <img width="1642" height="896" alt="image" src="https://github.com/user-attachments/assets/bc7065b8-50ed-47ef-a9d3-8cfdd3653c1d" />
 
@@ -139,7 +139,7 @@ Return a list of filenames for the memories that will clearly be useful (up to 5
 
 总结一下，不同温度的数据用不同方式管理。**热的常驻、温的按需、冷的搜索。**
 
-#### 5. 五级上下文压缩
+### 5. 五级上下文压缩
 
 大模型的上下文窗口是有上限的，随着对话越来越长、工具调用结果越攒越多，token 用量会快速膨胀，不仅费钱，还可能直接超出窗口限制导致请求失败。
 
@@ -153,7 +153,7 @@ Claude Code 为了应对这个问题，设计了五级压缩策略，像漏斗�
 - Autocompact 自动压缩：当上下文占用超过阈值时，触发全量摘要压缩
 - Reactive Compact 应急压缩：最后的兜底，当 API 返回 413 “提示词太长” 错误时紧急触发
 
-#### 6. 安全审查
+### 6. 安全审查
 
 用 Claude Code 的时候你可以开启 --dangerously-skip-permissions 模式（也叫 YOLO 模式），跳过所有权限确认，让 AI 自己干活。
 

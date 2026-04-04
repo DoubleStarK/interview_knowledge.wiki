@@ -94,6 +94,9 @@ export function getAllBaseTools(): Tools {
 
 **工具并发执行策略**: 读操作可以并发执行,一旦遇到写操作,后续的读写都要排队
 
+**投机执行机制Copy-on-Write Overlay + Pipeline**: 在没有确认操作之前,系统就已经开始预执行了,注意,是在一个Copy-on-Write的overlay文件系统里跑,所有写操作都在一个临时的overlay目录里,确认之后才写入真实文件系统.
+
+**工具描述注入方式**: 工具描述不注入系统提示, 每个工具prompt()动态生成描述, 而且当工具超过20个的时候,模型先搜索再调用.
 
 ### 3. 内容检索策略
 
@@ -105,13 +108,33 @@ const memSearch = `grep -rn "<search term>" ${autoMemDir} --include="*.md"`
 const transcriptSearch = `grep -rn "<search term>" ${projectDir}/ --include="*.jsonl"`
 ```
 
-### 4. 三层记忆架构
+### 4. 五层记忆架构
+
+#### 短期记忆
+
+当前会话消息列表,进程退出即丢失
+
+#### 工作记忆
+
+任务状态跟踪,投机执行,技能调用
+
+#### **长期记忆**
 
 <img width="1642" height="896" alt="image" src="https://github.com/user-attachments/assets/bc7065b8-50ed-47ef-a9d3-8cfdd3653c1d" />
 
-**第一层、MEMORY.md（热数据，常驻加载）**
+**第一层、MEMORY.md（记忆索引, 热数据，常驻加载）**
 
-MEMORY.md 就像一本书的目录，每次对话都会加载到上下文里。如果内容超出限制了怎么办？
+按照静态和动态两个分段存储.中间以`SYSTEM_PROMPT_DYNAMIC_BOUNDARY`分割
+
+- 静态段:身份声明,工具指南,编码哲学
+
+- `SYSTEM_PROMPT_DYNAMIC_BOUNDARY`
+
+- 动态段(每轮重算):记忆内容,MCP指令,环境信息
+
+MEMORY.md 就像一本书的目录，最多 200 行、25KB，每行不超 150 字符。存储了**用户角色偏好**,**用户纠正**，**项目约束**, **外部指针**
+
+每次对话都会加载到上下文里。如果内容超出限制了怎么办？
 
 **答案是**采用行数截断 + 字节截断双保险，截断时还会在最后一个换行符处切开，不会切到一行的中间。截断之后还追加了一条 WARNING，让 AI 知道「这个索引没加载完整」。这种细节才是 Claude Code 体验好的原因。
 
@@ -119,7 +142,7 @@ MEMORY.md 就像一本书的目录，每次对话都会加载到上下文里。�
 
 你的编码偏好、项目的架构约定、之前踩过的坑这些细节信息，都存在单独的话题文件里，比如 user_role.md、feedback_testing.md。
 
-新对话开始时，Claude Code 会用 Sonnet 小模型来挑选最多 5 个跟当前对话相关的文件加载进来。在负责记忆召回的 findRelevantMemories.ts 文件中，可以看到它挑选记忆的提示词：
+_新对话开始时，Claude Code 会用 Sonnet **小模型**来挑选最多 5 个跟当前对话相关的文件加载进来_。在负责记忆召回的 findRelevantMemories.ts 文件中，可以看到它挑选记忆的提示词：
 
 ```
 // memdir/findRelevantMemories.ts — 记忆召回
@@ -151,7 +174,7 @@ Claude Code 为了应对这个问题，设计了五级压缩策略，像漏斗�
 - Microcompact 微压缩：把体积大的工具执行结果卸载到缓存里。注意是卸载到缓存而不是直接丢掉，因为子智能体后续可能还需要这些结果
 - Context Collapse 折叠：对中间的对话做折叠摘要，只保留关键信息
 - Autocompact 自动压缩：当上下文占用超过阈值时，触发全量摘要压缩
-- Reactive Compact 应急压缩：最后的兜底，当 API 返回 413 “提示词太长” 错误时紧急触发
+- Reactive Compact 应急压缩：最后的兜底，当 API 返回 413 “提示词太长” 错误时紧急触发. 不是暴力丢弃, 而是智能地先压缩, 再恢复重要的东西(最近读取的文件,当前plan文件,已调用的技能)
 
 ### 6. 安全审查
 

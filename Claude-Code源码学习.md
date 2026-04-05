@@ -197,6 +197,7 @@ export async function classifyYoloAction(
 ```
 <img width="2082" height="1106" alt="image" src="https://github.com/user-attachments/assets/71f17ac0-cbb4-4ab0-b85e-eda2cf151ad7" />
 
+```
 // tools/BashTool/bashSecurity.ts — Bash 安全检查 ID
 const BASH_SECURITY_CHECK_IDS = {
   INCOMPLETE_COMMANDS: 1,       // 残缺命令（以 tab 或 - 开头）
@@ -213,3 +214,4 @@ const BASH_SECURITY_CHECK_IDS = {
   QUOTED_NEWLINE: 23,          // 引号内换行
   // ... 共 23 种
 }
+```

@@ -6,6 +6,18 @@
 > 基本数据结构与底层结构对应
 ![image](https://github.com/1130646208/interview_knowledge/assets/20124029/dd75bafa-dad8-4cd4-9099-013b0d9f50d2)
 
+> SDS与C语言的字符串区别
+
+维度 | C 字符串 | SDS
+-- | -- | --
+取长度 | strlen O(n) | 读 len，O(1)
+二进制安全 | 遇 \0 截断 | 按 len 访问，可存任意字节
+缓冲区溢出 | strcat 可能越界 | 自动扩容 + 边界检查
+频繁追加 | 每次可能 realloc | 预分配 + 惰性释放
+兼容性 | — | 末尾仍补 \0，可复用 C 字符串函数
+
+
+
 > SkipList
 ![image](https://github.com/1130646208/interview_knowledge/assets/20124029/8faa2cd6-aad1-46e4-97c5-466ef1e3216b)
 

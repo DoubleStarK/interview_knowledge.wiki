@@ -5,10 +5,30 @@
 # Python
 ### fastapi和flask你都有用到吗？这里面的同步异步有什么区别？
 - **Flask：同步阻塞 (WSGI)**
-Flask 基于 WSGI 协议。当一个请求进来时，服务器（如 gunicorn）会分配一个线程去处理。如果这个请求需要调用外部 API 或查数据库（IO 操作），这个线程就会被阻塞，直到操作完成。
+Flask / WSGI：一个请求占一个执行单元
+
+```
+请求1 → worker1 [==== 查库 100ms ====] → 返回
+请求2 → worker2 [==== 调 API 100ms ====] → 返回
+请求3 → 排队...
+
+- 服务器调用 app，app 同步执行到`return` ；中间查库、调外部 API 时，这个进程/线程一直被占着。
+- 并发度 = worker 数 × 线程数；想提高并发就加进程/线程，内存和上下文切换成本随之上升。
+- 即使有 4 个 worker，第 5 个请求也得排队。
+```
 
 - **FastAPI：异步非阻塞 (ASGI)**
-FastAPI 基于 ASGI 协议，原生支持 Python 的 async/await。它运行在一个**事件循环（Event Loop）**中。当遇到 IO 等待时，它会挂起当前任务，立刻去处理下一个请求。
+FastAPI / ASGI：一个事件循环调度多个协程
+```
+req1 --await DB--> 挂起 ┐
+req2 --await API--> 挂起 ├─ 事件循环继续接新请求
+req3 --await DB--> 挂起 ┘
+DB/API 完成后 → 回调恢复对应协程
+
+- uvicorn 跑一个事件循环；`async def` 在`await` 真异步 IO 时把控制权交回循环，循环去处理其他请求。
+- 一个进程可以同时挂起成千上万个等待 IO 的请求，不需要一请求一线程。
+- 关键前提：`await` 的必须是异步库。`requests.get` 、`time.sleep` 、同步 ORM 会 阻塞整个事件循环 ，不是挂起。
+```
 
 # C#
 ## C#和Java的异同点是什么？

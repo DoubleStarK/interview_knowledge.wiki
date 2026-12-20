@@ -41,11 +41,11 @@ RSS (OS 层级) | 实际物理内存占用。这是 Docker/K8s 监控到的真�
 - 用 go build -gcflags=-m 看逃逸；用 pprof alloc/heap 找热点；关注 GC CPU 开销和分配速率，不只是 STW 停顿。
 - 调 GOGC/GOMEMLIMIT 是最后手段，先减少分配；延迟敏感服务要同时看 GC assist 对 CPU 的挤压和容器内存限制。
 
-channel、mutex、atomic 怎么选？常见坑有哪些？
+## channel、mutex、atomic 怎么选？常见坑有哪些？
+- channel：适合传递所有权/事件/背压；不要用 channel 保护每个字段；mutex：保护共享可变状态，锁粒度小、持有时间短；RWMutex 只在读远多于写且实测收益时用。
+- atomic.Value/atomic.Pointer：适合不可变快照、计数器、标志位；存进去的对象发布后不能原地修改。
+- 常见坑：nil channel 永久阻塞；关闭已关闭 channel 或向已关闭 channel 发送会 panic（通常由发送方关闭）；for range 只有关闭才结束；goroutine 泄漏；select + default 忙等；循环里 time.After 造成定时器堆积（旧版本更明显，优先复用 ticker/timer）；复制含 mutex 的结构体；并发写 map 直接 fatal；用 go test -race 查数据竞争。
 
-channel：适合传递所有权/事件/背压；不要用 channel 保护每个字段；mutex：保护共享可变状态，锁粒度小、持有时间短；RWMutex 只在读远多于写且实测收益时用。
-atomic.Value/atomic.Pointer：适合不可变快照、计数器、标志位；存进去的对象发布后不能原地修改。
-常见坑：nil channel 永久阻塞；关闭已关闭 channel 或向已关闭 channel 发送会 panic（通常由发送方关闭）；for range 只有关闭才结束；goroutine 泄漏；select + default 忙等；循环里 time.After 造成定时器堆积（旧版本更明显，优先复用 ticker/timer）；复制含 mutex 的结构体；并发写 map 直接 fatal；用 go test -race 查数据竞争。
 ## context、超时和重试怎么用？
 - 每个 RPC/HTTP/DB 调用都要有超时；context 从请求入口向下传，用完 cancel() 释放；不要存进结构体、不要在请求路径用 context.Background()。
 - 重试只对幂等操作；退避 + 抖动 + 最大次数 + 总超时预算；配合熔断/限流，避免重试风暴；区分明确失败、超时、状态未知。

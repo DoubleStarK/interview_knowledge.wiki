@@ -41,6 +41,27 @@ RSS (OS 层级) | 实际物理内存占用。这是 Docker/K8s 监控到的真�
 - 用 go build -gcflags=-m 看逃逸；用 pprof alloc/heap 找热点；关注 GC CPU 开销和分配速率，不只是 STW 停顿。
 - 调 GOGC/GOMEMLIMIT 是最后手段，先减少分配；延迟敏感服务要同时看 GC assist 对 CPU 的挤压和容器内存限制。
 
+channel、mutex、atomic 怎么选？常见坑有哪些？
+
+channel：适合传递所有权/事件/背压；不要用 channel 保护每个字段；mutex：保护共享可变状态，锁粒度小、持有时间短；RWMutex 只在读远多于写且实测收益时用。
+atomic.Value/atomic.Pointer：适合不可变快照、计数器、标志位；存进去的对象发布后不能原地修改。
+常见坑：nil channel 永久阻塞；关闭已关闭 channel 或向已关闭 channel 发送会 panic（通常由发送方关闭）；for range 只有关闭才结束；goroutine 泄漏；select + default 忙等；循环里 time.After 造成定时器堆积（旧版本更明显，优先复用 ticker/timer）；复制含 mutex 的结构体；并发写 map 直接 fatal；用 go test -race 查数据竞争。
+## context、超时和重试怎么用？
+- 每个 RPC/HTTP/DB 调用都要有超时；context 从请求入口向下传，用完 cancel() 释放；不要存进结构体、不要在请求路径用 context.Background()。
+- 重试只对幂等操作；退避 + 抖动 + 最大次数 + 总超时预算；配合熔断/限流，避免重试风暴；区分明确失败、超时、状态未知。
+- 交易场景：下单超时≠失败，属于 Unknown；没有幂等键/状态查询，不要自动重发。超时后先查询/对账，再决定补偿。
+
+## 限流、背压、熔断怎么做？
+- 限流：按交易所/接口/账号做令牌桶，本地预限流 + 处理 429/限频错误；给关键路径（撤单、对冲）留配额，不能被普通报价改单挤占。
+- 背压：有界队列、拒绝/合并/降级策略明确；监控队列深度和等待时间；快慢消费者隔离。
+- 熔断：closed → open → half-open；下游连续失败时快速失败，避免线程/连接/内存被拖死；half-open 小流量探测恢复。
+- singleflight 合并并发回源（如同时拉快照/配置），避免缓存击穿和重复请求。
+
+## 线上 CPU 高、延迟高、goroutine 泄漏怎么定位？
+- 先看指标：QPS、p99、CPU throttling、GC/分配、goroutine 数、队列深度、锁等待、下游 RTT/错误率；确认是全量还是单实例/单品种。
+- 用 pprof：go tool pprof http://host:6060/debug/pprof/profile?seconds=30（CPU）、/debug/pprof/heap（内存）、/debug/pprof/goroutine?debug=1（协程栈）、block/mutex；必要时 go tool trace。
+- 常见根因：热路径大日志/序列化、锁竞争、channel 堆积、goroutine 泄漏（无退出条件）、连接池/文件句柄耗尽、DNS/TLS、GC 或容器 CPU limit 抖动；修复后压测对比。
+
 ## pprof相关
 - 如何抓取pprof：go tool pprof localhost:9090/debug/pprof/{goroutine,heap,profile} , 分别为 {协程数量，对象分配，cpu占用}
 - 查看当前堆占用情况 curl -s localhost:8080/debug/pprof/heap?debug=1 | head -n 100

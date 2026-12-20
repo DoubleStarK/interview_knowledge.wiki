@@ -36,6 +36,11 @@ HeapSys | 向系统申请的堆空间。Go 觉得可能要用，先从 OS 拿来
 Sys | 总虚拟内存申请。包括堆、栈、GC 元数据、代码段等总和。 | 物理内存的上限。它是 Go 进程向系统宣称“我可能要用这么多”。
 RSS (OS 层级) | 实际物理内存占用。这是 Docker/K8s 监控到的真实数值（OOM 的唯一标准）。 | 真实开销。等于 Sys 中已经被程序“触碰过（写入过）”的内存页。
 
+## GC 和内存分配怎么优化？
+- 减少堆分配：预分配 slice/map、复用 buffer（sync.Pool）、用 strconv.AppendInt/[]byte 代替 fmt 和字符串拼接、避免不必要的接口装箱/指针。
+- 用 go build -gcflags=-m 看逃逸；用 pprof alloc/heap 找热点；关注 GC CPU 开销和分配速率，不只是 STW 停顿。
+- 调 GOGC/GOMEMLIMIT 是最后手段，先减少分配；延迟敏感服务要同时看 GC assist 对 CPU 的挤压和容器内存限制。
+
 ## pprof相关
 - 如何抓取pprof：go tool pprof localhost:9090/debug/pprof/{goroutine,heap,profile} , 分别为 {协程数量，对象分配，cpu占用}
 - 查看当前堆占用情况 curl -s localhost:8080/debug/pprof/heap?debug=1 | head -n 100
